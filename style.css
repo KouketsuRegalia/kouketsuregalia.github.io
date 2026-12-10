@@ -1,0 +1,74 @@
+/* サイト全体の見た目。色を変えるなら最初の :root から */
+:root {
+  color-scheme: dark;
+  --bg: #151114;
+  --panel: #211a20;
+  --gold: #d9bc82;
+  --line: #735b3b;
+  --ink: #f2ece2;
+  --muted: #bfb3ac;
+  --red: #431821;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Yu Gothic", Meiryo, sans-serif; line-height: 1.65; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a { color: var(--gold); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.hero { text-align: center; padding: 40px 16px 0; background: radial-gradient(ellipse at top, #49202a 0, #20151b 55%, #151114 100%); border-bottom: 1px solid var(--line); }
+.ornament { color: var(--gold); font-size: 14px; letter-spacing: .15em; }
+.eyebrow { color: var(--gold); letter-spacing: .22em; font-size: 11px; font-weight: bold; margin: 12px 0 8px; }
+h1, h2 { font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; color: var(--gold); }
+h1 { margin: 0; font-size: clamp(32px, 6vw, 58px); font-weight: 600; letter-spacing: .08em; }
+.subtitle { margin: 2px 0 28px; color: var(--gold); font-family: Georgia, serif; }
+nav { display: flex; justify-content: center; gap: 32px; max-width: 1020px; margin: 0 auto; border-top: 1px solid var(--line); padding: 14px; font: 13px Georgia, serif; letter-spacing: .12em; }
+.container { width: min(1050px, 92%); margin: 0 auto; padding: 36px 0 56px; }
+.section-heading { text-align: center; }
+.section-heading h2 { font-size: 32px; margin: 0; }
+.section-heading > p:last-child { color: var(--muted); margin: 4px 0 24px; font-size: 14px; }
+.filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.filters button { background: var(--panel); border: 1px solid var(--line); color: var(--gold); padding: 8px 17px; font: inherit; font-size: 13px; cursor: pointer; }
+.filters button[aria-pressed="true"], .filters button:hover { background: var(--red); border-color: var(--gold); color: var(--ink); }
+.result-count { font-size: 12px; color: var(--muted); margin: 16px 0 10px; }
+.character-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 18px; }
+.character-card { display: block; padding: 8px; width: 100%; min-width: 0; border: 1px solid var(--line); color: var(--ink); background: var(--panel); text-align: left; font: inherit; cursor: pointer; transition: border-color .2s, background .2s; }
+.character-card:hover { border-color: var(--gold); background: #302127; }
+.profile-image { display: block; width: 100%; height: 100%; object-fit: contain; }
+.image-frame { display: grid; place-items: center; aspect-ratio: 3 / 4; overflow: hidden; background: #100e10; border: 1px solid #514335; }
+.placeholder { height: 100%; width: 100%; display: grid; place-content: center; gap: 7px; padding: 14px; text-align: center; color: var(--muted); background: radial-gradient(ellipse, #33232d, #1b161a); font-size: 12px; overflow-wrap: anywhere; }
+.placeholder .diamond { color: var(--gold); font-size: 24px; }
+.card-text { padding: 10px 7px 7px; }
+.number { color: var(--gold); font-size: 11px; letter-spacing: .13em; display: block; }
+.name { font-family: "Yu Mincho", serif; font-size: 23px; color: var(--ink); display: block; }
+.role { color: var(--muted); font-size: 13px; display: block; }
+footer { border-top: 1px solid var(--line); padding: 22px; text-align: center; font-size: 12px; color: var(--muted); }
+footer p { letter-spacing: .12em; }
+dialog { width: min(850px, 94vw); max-height: 94vh; overflow: auto; padding: 0; color: var(--ink); background: var(--panel); border: 1px solid var(--gold); }
+dialog::backdrop { background: #000c; }
+.dialog-inner { position: relative; padding: 20px; }
+.dialog-inner h2 { margin: 0 45px 14px 0; font-size: 25px; }
+.close { position: absolute; top: 10px; right: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--gold); width: 38px; height: 38px; font-size: 25px; cursor: pointer; }
+#dialog-image img { display: block; max-width: 100%; max-height: 75vh; margin: auto; object-fit: contain; }
+#dialog-image .placeholder { min-height: 220px; }
+@media (max-width: 520px) { .hero { padding-top: 24px; } .container { padding-top: 24px; } .character-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .character-card { padding: 5px; } .name { font-size: 18px; } .role { font-size: 11px; } .dialog-inner { padding: 12px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+/* 公式ヘッダー画像の表示設定 */
+.hero {
+  padding: 0 16px;
+}
+
+.hero-banner {
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  margin: 0 auto;
+}
+
+/* メニューを画面幅に合わせて折り返す */
+.hero nav {
+  flex-wrap: wrap;
+  gap: 12px 28px;
+}

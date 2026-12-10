@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>紅血のレガリア | キャラクター図鑑</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="characters.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+    <header class="hero" id="top">
+    <h1>
+      <img src="images/header.png" class="hero-banner"
+           alt="紅血のレガリア - Crimson Regalia -">
+    </h1>
+    <nav aria-label="メインメニュー">
+      <a href="#top">TOP</a>
+      <a href="#characters">CHARACTER</a>
+      <a href="https://note.com/mousou_atelier" target="_blank" rel="noopener noreferrer">STORY</a>
+      <a href="https://x.com/KouketsuRegalia" target="_blank" rel="noopener noreferrer">OFFICIAL X</a>
+    </nav>
+  </header>
+  <main id="characters" class="container">
+    <section aria-labelledby="section-title">
+      <div class="section-heading">
+        <p class="eyebrow">CHARACTER ARCHIVE</p>
+        <h2 id="section-title">登場人物紹介</h2>
+        <p>『紅血のレガリア』のキャラクタープロフィール</p>
+      </div>
+      <div id="filters" class="filters" aria-label="所属で絞り込む"></div>
+      <p id="result-count" class="result-count" aria-live="polite"></p>
+      <div id="character-list" class="character-grid"></div>
+      <noscript>キャラクターを表示するにはJavaScriptを有効にしてください。</noscript>
+    </section>
+  </main>
+  <footer><a href="#top">ページ上部へ ↑</a><p>Crimson Regalia</p></footer>
+  <dialog id="profile-dialog" aria-labelledby="dialog-name">
+    <div class="dialog-inner">
+      <button type="button" class="close" id="close-dialog" aria-label="閉じる">×</button>
+      <h2 id="dialog-name"></h2>
+      <div id="dialog-image"></div>
+    </div>
+  </dialog>
+</body>
+</html>
