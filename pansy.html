@@ -1,0 +1,121 @@
+<!doctype html><html lang="ja"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>シェパードの命知らずバンジー！</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#102541;display:grid;place-items:center;height:100dvh}main{position:relative;width:min(100vw,177.777dvh)}canvas{display:block;width:100%;cursor:pointer;touch-action:none}aside{position:absolute;right:3%;top:5%;display:flex;align-items:center;background:#153557ed;padding:.55% 1.3%;border-radius:50px;gap:1vw}button{background:none;border:none;color:white;font:bold min(2vw,3.55vh) Arial;cursor:pointer;padding:0}input{width:min(8vw,14vh);accent-color:#ffce40;margin:0}</style>
+<main><canvas id="game" width="1280" height="720"></canvas><aside><button id="mute" aria-label="消音">♪</button><input id="vol" aria-label="音量" type=range value=55></aside></main>
+<script>
+const c=game.getContext('2d'),ink='#182e49',white='#fff',gold='#ffce39',tan='#ee963d',black='#353442',cream='#ffe2a4',sin=Math.sin
+let mode=0,start,end,h=100,best=Infinity,t=0,u=0,a,m,w,muted=false,rank
+try{best=+localStorage.dogBest||Infinity}catch{}
+function volume(){mute.textContent=muted||!+vol.value?'×':'♪';if(m)m.gain.value=muted?0:vol.value/100}
+mute.onclick=()=>{muted=!muted;volume()};vol.oninput=()=>{muted=false;volume()}
+function audio(){
+if(!a){a=new AudioContext;m=a.createGain();m.connect(a.destination);volume()
+let b=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=b.getChannelData(0)
+for(let i=1;i<d.length;i++)d[i]=.89*d[i-1]+.11*(Math.random()*2-1)
+let n=a.createBufferSource();n.buffer=b;n.loop=true;w=a.createGain();w.gain.value=0;n.connect(w).connect(m);n.start()}a.resume()}
+function fx(f,g,len,delay=0,type='triangle'){
+let o=a.createOscillator(),v=a.createGain(),s=a.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(g,s+len);v.gain.setValueAtTime(.34,s);v.gain.exponentialRampToValueAtTime(.001,s+len);o.connect(v).connect(m);o.start(s);o.stop(s+len)}
+function update(now,stop=false){
+let dt=Math.max(0,(now-start)/1000-.12);h=100+5.6*dt-4.905*dt*dt
+if(h>0&&!stop)return
+end=now;w.gain.value=0
+if(h<=0){h=0;mode=3;fx(210,30,.55);fx(480,70,.32,.08,'square');return}
+mode=2;h=Math.max(.01,Math.round(h*100)/100);rank=[.1,.5,1,3,10,30,Infinity].findIndex(x=>h<=x)
+if(h<best){best=h;try{localStorage.dogBest=h}catch{}}
+fx(1450,160,.31,0,'sawtooth');[523,784,1047,1319].forEach((f,i)=>fx(f,f,.36,.22+i*.085))}
+function act(){let now=performance.now();if(mode>=2&&now-end<320)return
+audio();if(mode===1)update(now,true);else{start=now;mode=1;h=100;fx(320,730,.085);fx(620,155,.18,.06,'sawtooth')}}
+game.onpointerdown=e=>{if(e.isPrimary&&!e.button)act()}
+onkeydown=e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)act()}}
+c.lineJoin=c.lineCap='round'
+function fill(p,f,l=0,b=ink){c.fillStyle=f;c.fill(p);if(l){c.lineWidth=l;c.strokeStyle=b;c.stroke(p)}}
+function path(d,...r){fill(new Path2D(d),...r)}
+function oval(x,y,r,s,...z){let p=new Path2D;p.ellipse(x,y,r,s,0,0,7);fill(p,...z)}
+function box(x,y,b,d,r,...z){let p=new Path2D;p.roundRect(x,y,b,d,r);fill(p,...z)}
+function label(str,x,y,size,f=white,l=0,b=ink){c.font='1000 '+size+'px "Hiragino Maru Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif';c.textAlign='center';c.lineWidth=l;c.strokeStyle=b;if(l)c.strokeText(str,x,y);c.fillStyle=f;c.fillText(str,x,y)}
+function at(x,y,s=1,r=0){c.save();c.translate(x,y);c.scale(s,s);c.rotate(r)}
+function pop(){c.restore()}
+const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
+let lift=0,bend=0
+function dog(x,y,s,head=false){
+let fly=lift>0&&!head,k=fly?sin(32*t)*lift:0,q=fly&&h<30
+at(x,y,s)
+if(!head){
+c.scale(1+.06*bend,1-.13*bend)
+at(-57,-50,1,(.18+.67*lift)*sin(t*12)+.7*lift)
+path('M5 10 Q-67 32 -86 -40 Q-46 -13 3 -13Z',black,5);pop()
+for(let i=0;i<4;i++){at([-54,5,-33,28][i],-49,1,fly?(i%2?-.78:.78)*lift+k*(i<2?.57:-.57):0)
+path('M-12 0 L-10 42 Q-10 49 -4 49 H15 Q23 39 10 34 L12 0',i<2?'#ba602d':tan,5);pop()}
+oval(-14,-60,65,37,tan,5);path('M-77 -58 Q-70 -112 28 -91 L12 -60 Q-22 -41 -48 -65Z',black)
+oval(27,-57,20,29,cream)
+at(18,-86,1,lift*.8+k*.13+(1-lift)*.07*sin(t*7))
+path('M0 0 Q-49 -36 -100 -16 L-81 -5 L-92 7 Q-55 -6 0 13Z','#fc3940',4);pop()
+path('M-4 -93 Q22 -72 65 -91 L49 -67 Q18 -60 -4 -80Z','#f93439',4)}
+at(31,-128,1,head?-.14:k*.09+(1-lift)*.04*sin(t*3))
+for(let i of [-1,1]){at(32*i,-27,1,i*(.25+(fly?.16*k:0)))
+path('M-21 7 Q-20 -32 -6 -60 Q2 -77 10 -58 Q25 -30 19 9Z',black,5)
+path('M-13 0 L2 -46 L13 0Z','#ff9c86');pop()}
+path('M-51 -17 Q-43 -54 4 -52 Q54 -51 54 -2 L62 18 L51 17 Q43 53 0 52 Q-37 52 -55 25 L-66 26 L-54 7Z',black,5)
+path('M-53 13 Q-40 -37 -13 -10 L4 10 L23 -12 Q50 -31 55 14 Q45 52 -4 49 Q-40 48 -53 13',tan)
+for(let i of [-19,29]){oval(i,-19,9,4,tan);oval(i,1,q?15:11,q?17:13,white,2);oval(i+3,2,q?4:8,q?5:10,ink);oval(i+5,-2,2,3,white)}
+oval(8,29,32,19,cream);oval(9,33,q?15:12,q?16:10,ink)
+oval(10,42,8,head?14:9,'#ff7887',2);oval(9,19,25,12,cream);oval(10,15,12,8,ink);oval(7,12,4,2,white)
+pop();pop()}
+function frame(now){
+t=now/1000;if(mode===1)update(now)
+u=(now-end)/1000
+let elapsed=mode?Math.max(0,((mode===1?now:end)-start)/1000):0
+let air=Math.max(0,elapsed-.12),zoom=smooth((air-.24)/1.25),scale=1.65-.65*zoom
+bend=sin(Math.PI*Math.min(1,elapsed/.16))
+lift=smooth(air/.32)
+let d=100-h,v=Math.min(1,Math.max(0,(9.81*air-5.6)/44.65))
+let deck=520+Math.max(0,d)*29-125*smooth((air-.65)/1.12)
+let y=deck-d*29+Math.max(0,150-h*29),G=y+h*29
+let X=315+220*(1-Math.pow(1-Math.min(1,air/1.35),2))
+if(w)w.gain.value=mode===1?v*.85:0
+let sky=c.createLinearGradient(0,0,0,670);sky.addColorStop(0,'#198fe9');sky.addColorStop(.67,'#84e2ff');sky.addColorStop(1,'#fff5bf');box(0,0,1280,720,0,sky)
+oval(1070,173-d,100,100,'#ffffff38');oval(1070,173-d,76,76,'#fff7bd')
+for(let i=0;i<23;i++){let b=(i*317+12*t)%1650-190,j=(i*163+2800-d*23)%900-110
+at(b,j,.5+i%4*.24);c.globalAlpha=.8;path('M-128 0 Q-132 -36 -73 -31 C-72 -94 31 -113 47 -44 Q104 -56 103 -22 Q151 -20 140 0Z',white);pop()}
+for(let i=0;i<6;i++){at(i*281-78,405+110*sin(i*4)-d*2.25)
+path('M-370 400 L-18 14 Q0 -13 20 15 L360 400Z','#79beda')
+path('M0 8 L360 400 H-60 L35 121 L-24 94Z','#59a6cd')
+path('M-104 108 L-18 14 Q0 -13 20 15 L116 123 L50 93 L42 117 L-15 66 L-37 93 L-53 79Z','#e6fbff');pop()}
+for(let j=0;j<3;j++)for(let i=0;i<7;i++)oval(i*234,855+j*78+62*sin(i*8+j)-d*2.8,350,260,['#45afbc','#249592','#187480'][j])
+for(let i=0;i<58;i++){at(i*24,805-d*3,.6+.5*sin(i*13)**2);path('M-47 24 L-20 -17 L-34 -17 L0 -101 L33 -17 L18 -17 L45 24Z','#176676');pop()}
+if(G<800){box(0,G,1280,230,0,'#82cc44');box(0,G,1280,13,0,'#c5ef54')
+for(let i=0;i<45;i++){let b=i*137%1280,j=G+22+i*67%157;oval(b,j,11,3,'#62b741');if(i%3===0){oval(b,j-6,7,6,white);oval(b,j-7,3,3,gold)}}}
+if(deck<730){at(X-315-365*air,deck);box(92,0,48,420,3,'#994f33',6);box(346,0,48,440,3,'#994f33',6);path('M103 48 L133 48 L380 271 L380 316Z','#cc7541',6);box(-18,0,455,53,10,'#cf7537',6);box(-18,0,455,19,7,'#ffc562',4)
+for(let i=0;i<5;i++)oval(24+i*94,36,5,5,ink);pop()}
+if(mode===1||mode===2&&u<.38){c.globalAlpha=v*(mode===1?.65:.65-u*1.7)
+for(let i=0;i<54;i++){let b=i*179%1280;if(Math.abs(b-X)>135)box(b,(i*139-d*90-(mode===2?u*70:0)+9900)%910-190,2+i%4,15+150*v,4,white)}
+popAlpha()}
+if(mode===3){
+at(X,G+20);c.scale(1,.48);oval(0,0,112,59,ink);path('M-90 0 L-63 -111 L-23 -44 L31 -44 L92 -111 L96 15Z',ink);pop()
+if(u>1.65){let p=Math.min(1,(u-1.65)*4);c.save();c.beginPath();c.rect(0,0,1280,G+30);c.clip();dog(X-31,G+245-p*156,1,true);pop()
+for(let i=0;i<4;i++)label('★',X+94*sin(t*5+i*1.57),G-140+16*sin(t*5+i*1.57+1.57),36,gold,5)}
+if(u<1.4){c.globalAlpha=1-u/1.4;for(let i=0;i<26;i++)oval(X+sin(i*23)*u*242,G-160*u*(1+sin(i)) +90*u*u,44+u*25,49,i%2?'#deb179':'#ffdda3');popAlpha()}}
+else dog(X,y,scale)
+if(mode===2&&rank<4&&u<3)for(let i=0;i<140;i++){at((i*113)%1280,(i*71+u*310)%920-160,1,i+t*6);box(0,0,9,21,2,[gold,white,'#fe4357','#64ffca'][i%4]);pop()}
+box(38,33,295,61,31,ink);label('★ 自己ベスト',128,73,23,gold);label(best===Infinity?'— m':best.toFixed(2)+' m',262,74,26)
+if(!mode){
+at(821,280,1,-.065)
+label('シェパードの',0,-87,49,white,13)
+for(let [str,j,f] of [['命知らず',0,white],['バンジー！',122,gold]]){
+label(str,0,j+10,118,ink,30,white);label(str,0,j+10,118,ink,21);label(str,0,j,118,f,19);label(str,0,j,118,f,4,f)}
+pop();label('※命綱は別売りです',827,474,28,ink)
+label('100 m',203,630,45,white,10)
+}else if(mode===1){
+box(963,117,277,128,24,ink);label('地面まで',1101,158,27,gold);label(h.toFixed(2)+' m',1101,221,52)
+box(1190,267,24,364,12,ink);box(1195,272+354*Math.max(0,d)/100,14,354*Math.min(h,100)/100,7,gold)
+}else{
+box(700,145,489,351,38,ink,6,white)
+label(mode===3?'ゲームオーバー':'ランク '+['SSS','SS','S','A','B','C','D'][rank],944,226,48,gold)
+label(h.toFixed(2)+' m',944,337,80,white)
+label(mode===3?'紐、忘れてますよ？':['神のワンクリック','伝説のシェパード','命知らず','勇敢なる犬','慎重派','ビビり犬','何しに来たん？'][rank],944,427,36,gold)}
+let b=mode===1?640:mode?945:820,j=mode===1?607:550
+at(b,j+3*sin(t*4));box(-226,7,452,84,42,ink,5);box(-226,0,452,84,42,mode===1?'#ff4547':'#ff6036',5);label(['▶  ジャンプ！','ストップ！','もう一度ジャンプ','もう一度ジャンプ'][mode],0,56,37,white,2,white)
+label(mode?'クリック・タップ・スペース':'クリックでジャンプ → もう一度で停止！',0,126,25,white,7);pop()
+requestAnimationFrame(frame)}
+function popAlpha(){c.globalAlpha=1}
+requestAnimationFrame(frame)
+</script></html>
